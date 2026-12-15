@@ -360,6 +360,75 @@ body.showing-favorites .contact-links {
   .guestbook-status {
     text-align: center;
   }
+} 
+/* Monochrome opening animation */
+#transition-canvas {
+  display: none !important;
+}
+
+body.intro-active .section-stage {
+  transition: none !important;
+}
+
+body.intro-active #cursor-dot {
+  opacity: 0 !important;
+}
+
+.guest-footer {
+  position: relative;
+}
+
+body.intro-active .guest-footer::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 34px;
+  height: 1px;
+  transform: translateX(-50%);
+  background: #aaa;
+  opacity: var(--intro-opacity, 1);
+  pointer-events: none;
+}
+
+body.intro-active .guest-footer::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 16px;
+  height: 5px;
+  border-radius: 6px;
+  transform: translateX(-50%);
+  background: #e6e6e6;
+  opacity: var(--intro-opacity, 1);
+  pointer-events: none;
+}
+
+#intro-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 24px;
+  z-index: 999;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+#intro-cursor .resize-cursor {
+  display: none;
+  position: absolute;
+  left: -9px;
+  top: -11px;
+}
+
+#intro-cursor.is-dragging .arrow-cursor {
+  display: none;
+}
+
+#intro-cursor.is-dragging .resize-cursor {
+  display: block;
 }
   </style>
 </head>
