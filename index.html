@@ -730,5 +730,168 @@ body.showing-favorites .contact-links {
     })();
   </script>
   <noscript><style>#transition-canvas{display:none!important}</style></noscript>
+<script>
+(() => {
+  const PROJECT_URL = "https://vehmcehgynswoxfoejro.supabase.co";
+  const PUBLIC_KEY = "sb_publishable_3gpHll14u0Mv4SHDvpJ-8Q_-_O0n1So";
+
+  const form = document.getElementById("guestbook-form");
+  const input = document.getElementById("guestbook-name");
+  const button = document.getElementById("guestbook-send");
+  const counter = document.getElementById("guestbook-count");
+  const status = document.getElementById("guestbook-status");
+
+  let sending = false;
+  let lastSent = 0;
+  let revision = 0;
+  let pendingId = null;
+  let pendingName = "";
+  let resetTimer;
+
+  async function rpc(functionName, data = {}) {
+    const response = await fetch(
+      PROJECT_URL + "/rest/v1/rpc/" + functionName,
+      {
+        method: "POST",
+        headers: {
+          "apikey": PUBLIC_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Guestbook request failed");
+    }
+
+    return response.json();
+  }
+
+  function showCount(total) {
+    counter.textContent = "#" + Number(total);
+    counter.setAttribute(
+      "aria-label",
+      total + " total signatures"
+    );
+  }
+
+  async function refreshCount() {
+    if (sending) return;
+
+    const currentRevision = ++revision;
+
+    try {
+      const total = await rpc("guestbook_count");
+
+      if (currentRevision === revision) {
+        showCount(total);
+      }
+    } catch (error) {
+      console.error("Could not load guestbook count.");
+    }
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const name = input.value.trim();
+
+    if (!name || sending) return;
+
+    if (Date.now() - lastSent < 3000) {
+      status.textContent = "Give it a moment.";
+      return;
+    }
+
+    if (!pendingId || pendingName !== name) {
+      pendingId = crypto.randomUUID();
+      pendingName = name;
+    }
+
+    clearTimeout(resetTimer);
+
+    sending = true;
+    revision++;
+    button.disabled = true;
+    input.readOnly = true;
+    status.textContent = "Signing...";
+
+    try {
+      const total = await rpc("sign_guestbook", {
+        p_name: name,
+        p_request_id: pendingId
+      });
+
+      showCount(total);
+
+      input.value = "";
+      input.placeholder = "Signed.";
+      status.textContent = "Thanks for stopping by.";
+
+      pendingId = null;
+      pendingName = "";
+      lastSent = Date.now();
+
+      resetTimer = setTimeout(() => {
+        input.placeholder = "Your name";
+        status.textContent = "";
+      }, 3000);
+
+    } catch (error) {
+      status.textContent = "Couldn't send. Try again.";
+    } finally {
+      sending = false;
+      button.disabled = false;
+      input.readOnly = false;
+    }
+  });
+
+  refreshCount();
+
+  setInterval(() => {
+    if (!document.hidden) refreshCount();
+  }, 15000);
+
+  window.addEventListener("focus", refreshCount);
+
+  // Hidden administrator shortcut
+
+  let typed = "";
+  const shortcut = "guestbook";
+
+  document.addEventListener("keydown", (event) => {
+    const target = event.target;
+
+    if (
+      target instanceof Element &&
+      (
+        target.closest("input, textarea, select") ||
+        target.isContentEditable
+      )
+    ) {
+      typed = "";
+      return;
+    }
+
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.key.length !== 1
+    ) return;
+
+    typed = (typed + event.key.toLowerCase())
+      .slice(-shortcut.length);
+
+    if (typed === shortcut) {
+      typed = "";
+
+      window.location.href =
+        "https://supabase.com/dashboard/project/vehmcehgynswoxfoejro/editor";
+    }
+  });
+})();
+</script>
 </body>
 </html>
