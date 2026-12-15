@@ -425,8 +425,61 @@ body.showing-favorites .contact-links {
           <div class="favorites-bottom-rule" aria-hidden="true"></div>
         </section>
       </div>
-      <div class="lower-rule" aria-hidden="true"></div>
-      <footer class="contact-links"><a href="https://www.linkedin.com/in/vishnu-tailor30" target="_blank" rel="noopener noreferrer">linkedin</a><a href="mailto:30vishnu.tailor@gmail.com">email</a></footer>
+<footer class="guest-footer">
+  <div class="guest-footer-row">
+
+    <div class="guest-socials">
+      <a href="https://www.linkedin.com/in/vishnu-tailor30"
+         target="_blank"
+         rel="noopener noreferrer">linkedin</a>
+
+      <a href="mailto:30vishnu.tailor@gmail.com">email</a>
+    </div>
+
+    <form id="guestbook-form" class="guestbook-form">
+
+      <label for="guestbook-name" class="guestbook-label">
+        Leave your mark.
+      </label>
+
+      <div class="guestbook-input">
+        <input
+          id="guestbook-name"
+          type="text"
+          placeholder="Your name"
+          title="Names are not displayed publicly."
+          maxlength="80"
+          autocomplete="off"
+          required
+        >
+
+        <button id="guestbook-send"
+                type="submit"
+                aria-label="Sign guestbook">
+          <svg width="13" height="13"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.7"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M7 17L17 7M7 7h10v10"/>
+          </svg>
+        </button>
+      </div>
+
+      <span id="guestbook-count"
+            class="guestbook-count"
+            aria-label="Total signatures">#—</span>
+
+    </form>
+  </div>
+
+  <p id="guestbook-status"
+     class="guestbook-status"
+     aria-live="polite"></p>
+</footer>
     </main>
   </div>
   <div id="cursor-dot" aria-hidden="true"></div>
