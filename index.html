@@ -1009,6 +1009,9 @@ cursor.innerHTML = `
         try {
           if(!startTime)startTime=now;
           const t=clamp((now-startTime)/(WAVE_SECONDS*1000));
+              if (t >= 0.80) {
+              startCursorReveal();
+            }
           const p=ease(t), r=5+(Math.hypot(w*.5,h*.5)+105)*p;
           const amp=Math.min(r*.11,14+12*(1-t));
           ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
