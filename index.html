@@ -167,6 +167,48 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
       #transition-canvas { display: none !important; }
     }
+/* Compact layout */
+.page-viewport {
+  padding: 32px 22px;
+}
+
+.section-nav {
+  width: min(600px, 100%);
+  margin-top: 18px;
+}
+
+.section-pane {
+  padding: 18px 0 4px;
+}
+
+.about-copy {
+  max-width: 560px;
+  font-size: 15px !important;
+  line-height: 1.55 !important;
+}
+
+.about-copy p {
+  margin: 0 0 10px;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.about-copy p:last-child {
+  margin-bottom: 0;
+}
+
+.lower-rule {
+  width: min(560px, 100%);
+  margin-top: 16px;
+}
+
+.contact-links {
+  margin-top: 12px;
+}
+
+body.showing-favorites .contact-links {
+  margin-top: 16px;
+}
   </style>
 </head>
 <body>
