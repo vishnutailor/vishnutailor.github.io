@@ -1022,7 +1022,13 @@ cursor.innerHTML = `
           shape(Math.max(0,r-23),t,amp*.78,1.4);ctx.stroke();
           ctx.strokeStyle=`rgba(255,255,255,${.12*fade})`;
           shape(Math.max(0,r-48),t,amp*.55,2.1);ctx.stroke();
-          if(t>=1){finish();return;}
+          if (
+            t >= 1 ||
+            r - 48 - amp * 1.33 >= Math.hypot(w * .5, h * .5)
+          ) {
+            finish();
+            return;
+          }
           frame=requestAnimationFrame(render);
         }catch(e){finish();}
       }
