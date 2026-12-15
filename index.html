@@ -209,6 +209,158 @@
 body.showing-favorites .contact-links {
   margin-top: 16px;
 }
+    
+/* Guestbook footer */
+.guest-footer {
+  width: min(600px, 100%);
+  margin: 16px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid #777;
+  color: #999;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.guest-footer-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.guest-socials {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding-right: 13px;
+  border-right: 1px solid #444;
+  white-space: nowrap;
+}
+
+.guest-socials a {
+  color: inherit;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.guest-socials a:hover {
+  color: #eee;
+}
+
+.guestbook-form {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+
+.guestbook-label {
+  color: #999;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.guestbook-input {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  background: #141414;
+  border: 1px solid #333;
+  border-radius: 5px;
+  overflow: hidden;
+  transition: border-color .2s ease;
+}
+
+.guestbook-input:focus-within {
+  border-color: #777;
+}
+
+.guestbook-input input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #ddd;
+  font: inherit;
+  padding: 6px 9px;
+  text-align: center;
+}
+
+.guestbook-input input::placeholder {
+  color: #777;
+  opacity: 1;
+}
+
+.guestbook-input button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  background: transparent;
+  border: 0;
+  color: #999;
+  padding: 0;
+  transition: color .2s ease;
+}
+
+.guestbook-input button:hover {
+  color: #fff;
+}
+
+.guestbook-input button:disabled {
+  opacity: .4;
+}
+
+.guestbook-count {
+  color: #999;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.guestbook-status {
+  margin: 0;
+  color: #999;
+  font-size: 12px;
+  text-align: right;
+}
+
+.guestbook-status:not(:empty) {
+  margin-top: 7px;
+}
+
+.favorites-bottom-rule {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .guest-footer-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .guest-socials {
+    justify-content: center;
+    border-right: 0;
+    padding-right: 0;
+  }
+
+  .guestbook-form {
+    width: 100%;
+  }
+
+  .guestbook-input input {
+    font-size: 16px;
+  }
+
+  .guestbook-status {
+    text-align: center;
+  }
+}
   </style>
 </head>
 <body>
