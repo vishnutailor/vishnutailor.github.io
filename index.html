@@ -362,9 +362,7 @@ body.showing-favorites .contact-links {
   }
 } 
 /* Monochrome opening animation */
-#transition-canvas {
-  display: none !important;
-}
+
 
 body.intro-active .section-stage {
   transition: none !important;
@@ -593,7 +591,6 @@ body.intro-active .guest-footer::after {
       });
       changeSection('about',true);
       window.addEventListener('resize',updateStageHeight,{passive:true});
-
       // Source order is the order the visitor sees when scrolling downward.
       const favorites = {
         songs: [
@@ -733,6 +730,244 @@ body.intro-active .guest-footer::after {
         window.addEventListener('blur',() => dot.classList.remove('visible'));
       }
 
+// Cursor reveal following the original wave
+
+function prepareCursorReveal() {
+  const website = document.getElementById('website');
+  const footer = document.querySelector('.guest-footer');
+  const about = document.getElementById('panel-about');
+
+  const skip = window.matchMedia(
+    '(prefers-reduced-motion: reduce), (pointer: coarse)'
+  ).matches;
+
+  if (skip || !website || !footer || !about) {
+    return () => {};
+  }
+
+  const previousMinHeight = website.style.minHeight;
+
+  // Reserve the full layout height so the header stays still.
+  website.style.minHeight =
+    `${website.getBoundingClientRect().height}px`;
+
+  document.body.classList.add('intro-active');
+  stage.style.height = '0px';
+
+  const cursor = document.createElement('div');
+
+  cursor.id = 'intro-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+  cursor.style.opacity = '0';
+
+  cursor.innerHTML = `
+    <svg class="arrow-cursor"
+         width="18" height="23"
+         viewBox="0 0 24 30"
+         style="transform:translate(-2px,-2px)">
+      <path
+        d="M2 2 L2 24 L8.5 18 L14 28
+           L19 25 L13.5 15 H23 Z"
+        fill="#000"
+        stroke="#fff"
+        stroke-width="1.8"
+        stroke-linejoin="miter"/>
+    </svg>
+
+    <svg class="resize-cursor"
+         width="18" height="22"
+         viewBox="0 0 20 24">
+      <path
+        d="M10 1 L3 8 H7 V16 H3
+           L10 23 L17 16 H13 V8 H17 Z"
+        fill="#000"
+        stroke="#fff"
+        stroke-width="1.6"
+        stroke-linejoin="miter"/>
+    </svg>
+  `;
+
+  document.body.appendChild(cursor);
+
+  let frame;
+  let timeout;
+  let finished = false;
+  let started = false;
+
+  const clampProgress = value =>
+    Math.max(0, Math.min(1, value));
+
+  const smooth = value =>
+    value * value * (3 - 2 * value);
+
+  function moveCursor(x, y) {
+    cursor.style.transform =
+      `translate3d(${x}px, ${y}px, 0)`;
+  }
+
+  function finishReveal() {
+    if (finished) return;
+
+    finished = true;
+
+    cancelAnimationFrame(frame);
+    clearTimeout(timeout);
+
+    stage.style.transition = 'none';
+    updateStageHeight();
+
+    website.style.minHeight = previousMinHeight;
+
+    cursor.remove();
+
+    footer.style.removeProperty('--intro-opacity');
+
+    stage.getBoundingClientRect();
+
+    document.body.classList.remove('intro-active');
+
+    stage.style.transition = '';
+
+    window.removeEventListener('resize', finishReveal);
+
+    document.removeEventListener(
+      'pointerdown', finishReveal, true
+    );
+
+    document.removeEventListener(
+      'keydown', finishReveal, true
+    );
+  }
+
+  window.addEventListener('resize', finishReveal);
+
+  document.addEventListener(
+    'pointerdown', finishReveal, true
+  );
+
+  document.addEventListener(
+    'keydown', finishReveal, true
+  );
+
+  // This function starts only when the wave has finished.
+
+  return function startReveal() {
+
+    if (finished || started) return;
+
+    started = true;
+
+    const rect = footer.getBoundingClientRect();
+
+    const targetX = rect.left + rect.width / 2;
+    const targetY = rect.top;
+
+    const startX = Math.min(
+      window.innerWidth - 25,
+      targetX + 135
+    );
+
+    const startY = Math.min(
+      window.innerHeight - 30,
+      targetY + 85
+    );
+
+    const fullHeight = about.scrollHeight;
+
+    let startTime = null;
+
+    moveCursor(startX, startY);
+
+    function animate(now) {
+
+      if (finished) return;
+
+      try {
+
+        if (startTime === null) startTime = now;
+
+        const elapsed = now - startTime;
+
+        // Fade in and approach the handle.
+
+        if (elapsed < 650) {
+
+          const p = smooth(
+            clampProgress((elapsed - 100) / 550)
+          );
+
+          cursor.style.opacity = clampProgress(
+            elapsed / 150
+          );
+
+          moveCursor(
+            startX + (targetX - startX) * p,
+            startY + (targetY - startY) * p
+          );
+
+        } else if (elapsed < 1550) {
+
+          // Switch to the normal vertical resize cursor.
+
+          cursor.classList.add('is-dragging');
+
+          const p = smooth(
+            clampProgress((elapsed - 700) / 850)
+          );
+
+          stage.style.height =
+            `${fullHeight * p}px`;
+
+          const current = footer.getBoundingClientRect();
+
+          moveCursor(
+            current.left + current.width / 2,
+            current.top
+          );
+
+        } else {
+
+          // Release the divider and move away naturally.
+
+          stage.style.height = `${fullHeight}px`;
+
+          cursor.classList.remove('is-dragging');
+
+          const current = footer.getBoundingClientRect();
+
+          const p = smooth(
+            clampProgress((elapsed - 1550) / 300)
+          );
+
+          moveCursor(
+            current.left + current.width / 2 + 35 * p,
+            current.top + 22 * p
+          );
+
+          cursor.style.opacity = 1 - p;
+
+          footer.style.setProperty(
+            '--intro-opacity', 1 - p
+          );
+        }
+
+        if (elapsed >= 1850) {
+          finishReveal();
+          return;
+        }
+
+        frame = requestAnimationFrame(animate);
+
+      } catch (error) {
+        finishReveal();
+      }
+    }
+
+    frame = requestAnimationFrame(animate);
+
+    timeout = setTimeout(finishReveal, 2800);
+  };
+}
       // Original automatic wave intro, independent from the tabs and Favorites.
       const canvas = document.getElementById('transition-canvas');
       if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -741,6 +976,7 @@ body.intro-active .guest-footer::after {
       const ctx = canvas.getContext('2d',{alpha:true});
       if (!ctx) { canvas.remove(); return; }
       const WAVE_SECONDS = 2.45;
+      const startCursorReveal = prepareCursorReveal();
       let w=0,h=0,pixelRatio=1,startTime=0,completed=false,frame=0;
       document.body.classList.add('wave-active');
       function resizeCanvas() {
@@ -766,10 +1002,12 @@ body.intro-active .guest-footer::after {
         ctx.closePath();
       }
       function finish() {
-        if(completed)return;
-        completed=true; cancelAnimationFrame(frame);
-        document.body.classList.remove('wave-active');
-        canvas.remove(); window.removeEventListener('resize',resizeCanvas);
+  if(completed)return;
+  completed=true; cancelAnimationFrame(frame);
+  document.body.classList.remove('wave-active');
+  canvas.remove(); window.removeEventListener('resize',resizeCanvas);
+
+  startCursorReveal();
       }
       function render(now) {
         if(completed)return;
