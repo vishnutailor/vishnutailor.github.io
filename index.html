@@ -900,14 +900,14 @@ cursor.innerHTML = `
             startY + (targetY - startY) * p
           );
 
-        } else if (elapsed < 1550) {
+        } else if (elapsed < 1700) {
 
           // Switch to the normal vertical resize cursor.
 
           cursor.classList.add('is-dragging');
 
           const p = smooth(
-            clampProgress((elapsed - 700) / 850)
+            clampProgress((elapsed - 700) / 1000)
           );
 
           stage.style.height =
@@ -931,7 +931,7 @@ cursor.innerHTML = `
           const current = footer.getBoundingClientRect();
 
           const p = smooth(
-            clampProgress((elapsed - 1550) / 300)
+            clampProgress((elapsed - 1700) / 300)
           );
 
           moveCursor(
@@ -946,7 +946,7 @@ cursor.innerHTML = `
           );
         }
 
-        if (elapsed >= 1850) {
+        if (elapsed >= 2000) {
           finishReveal();
           return;
         }
