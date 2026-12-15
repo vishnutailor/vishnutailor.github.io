@@ -876,7 +876,7 @@ cursor.innerHTML = `
     let startTime = null;
 
     moveCursor(startX, startY);
-
+    cursor.style.opacity = '1';
     function animate(now) {
 
       if (finished) return;
@@ -893,10 +893,6 @@ cursor.innerHTML = `
 
           const p = smooth(
             clampProgress((elapsed - 100) / 550)
-          );
-
-          cursor.style.opacity = clampProgress(
-            elapsed / 150
           );
 
           moveCursor(
