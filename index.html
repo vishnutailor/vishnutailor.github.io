@@ -317,8 +317,15 @@ body.showing-favorites .contact-links {
 
 .guestbook-count {
   color: #999;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
 }
 
 .guestbook-status {
@@ -738,8 +745,8 @@ function prepareCursorReveal() {
   const about = document.getElementById('panel-about');
 
   const skip = window.matchMedia(
-    '(prefers-reduced-motion: reduce), (pointer: coarse)'
-  ).matches;
+  '(prefers-reduced-motion: reduce)'
+).matches;
 
   if (skip || !website || !footer || !about) {
     return () => {};
